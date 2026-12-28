@@ -1,0 +1,10 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <!-- Declares the example's dependency, so that a scanner has something to check. The Jenkins build itself uses plain javac. -->
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>io.helio.cert</groupId>
+  <artifactId>demo-app</artifactId>
+  <version>1.0.0</version>
+  <dependencies>
+    <dependency><groupId>org.apache.commons</groupId><artifactId>commons-lang3</artifactId><version>3.18.0</version></dependency>
+  </dependencies>
+</project>
