@@ -1,0 +1,33 @@
+// Helio certification: the same build as Jenkinsfile, but its steps come from a Jenkins shared library
+// in another repository. It deploys nothing and uses no credentials.
+library identifier: 'helio-cert-library@main', retriever: modernSCM([$class: 'GitSCMSource', remote: 'https://github.com/helloangular/helio-cert-jenkins-library-20261228.git'])
+
+pipeline {
+  agent { label 'linux' }
+  options { timeout(time: 5, unit: 'MINUTES') }
+  parameters {
+    string(name: 'GIT_COMMIT_SHA', defaultValue: 'main', description: 'The commit to build. Helio gives the exact commit of the release.')
+    string(name: 'HELIO_CORRELATION_ID', defaultValue: '', description: 'Set by Helio when it starts the build')
+  }
+  stages {
+    stage('Check commit') {
+      steps {
+        sh '''
+          set -eu
+          have=$(git rev-parse HEAD)
+          case "$GIT_COMMIT_SHA" in
+            main) ;;
+            *) [ "$have" = "$GIT_COMMIT_SHA" ] || { echo "Checked out $have, not $GIT_COMMIT_SHA"; exit 1; } ;;
+          esac
+          echo "Building commit $have"
+        '''
+      }
+    }
+    stage('Build') {
+      steps {
+        demoBuild()
+        archiveArtifacts artifacts: 'out/demo-app.jar,out/demo-app.jar.sha256'
+      }
+    }
+  }
+}
